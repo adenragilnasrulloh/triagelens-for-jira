@@ -1,0 +1,160 @@
+# TriageLens for Jira — Forge manifest (Codegeist 2026)
+# Kategori: Apps for Software Teams
+# Target bonus: Best Agents (rovo:agent) + Best apps with Teamwork Graph integration
+#              (+ Best app with Atlassian MCP via rovo:mcp — gratis, cuma deklarasi)
+#
+# CATATAN PENTING:
+# - app.id di bawah MASIH PLACEHOLDER. Jangan isi manual — `forge create`
+#   (setelah `forge login` dengan akun Atlassian Eaglee) yang menulis id aslinya.
+# - Semua action agent bersifat GET (read-only). Satu-satunya tulis adalah
+#   tombol "Apply" di issue panel (resolver, scope write:jira-work) dan itu
+#   hanya jalan kalau user yang klik — agent tidak pernah mengubah issue sendiri.
+# - Nama agent dibatasi 30 karakter (docs rovo:agent). "TriageLens Agent" = 16.
+
+modules:
+  rovo:agent:
+    - key: triagelens-agent
+      name: "TriageLens Agent"
+      description: "Triages new Jira issues: suggests priority, labels, and the best
+        assignee from real ownership history, with a one-paragraph summary and
+        links to the relevant Confluence docs."
+      icon: resource:agent-resources;icons/agent-icon.svg
+      prompt: resource:agent-resources;prompts/triage-prompt.md
+      conversationStarters:
+        - "Triage this issue"
+        - "Who should own this issue?"
+        - "Find the docs related to this issue"
+      actions:
+        - get-issue-context
+        - find-related-docs
+        - suggest-assignee
+        - find-related-work
+      skills:
+        - triage-playbook
+      followUpPrompt: "Suggest a useful follow-up: applying the triage from the issue
+        panel, finding more context, or drafting a reply to the reporter."
+
+  # ---- Rovo actions (semua GET / read-only) ----
+  action:
+    - key: get-issue-context
+      name: Get issue context
+      function: get-issue-context-fn
+      actionVerb: GET
+      description: "Fetch the full context of a Jira issue: summary, description,
+        status, priority, labels, components, assignee, reporter, and project."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key, e.g. PROJ-123. If the user is viewing an
+            issue, use the issue key from the context."
+    - key: find-related-docs
+      name: Find related docs
+      function: find-related-docs-fn
+      actionVerb: GET
+      description: "Find Confluence pages related to a Jira issue, with their owners,
+        via the Teamwork Graph. Falls back to Confluence search when the graph
+        returns nothing."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key, e.g. PROJ-123"
+    - key: suggest-assignee
+      name: Suggest assignee
+      function: suggest-assignee-fn
+      actionVerb: GET
+      description: "Suggest the best assignee for an issue from ownership history and
+        current workload, via the Teamwork Graph."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key, e.g. PROJ-123"
+    - key: find-related-work
+      name: Find related work
+      function: find-related-work-fn
+      actionVerb: GET
+      description: "Find past Jira issues similar to this one (same project,
+        components, or labels) to use as triage precedent."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key, e.g. PROJ-123"
+
+  # ---- Rovo skill (Preview): playbook triage, mengorkestrasi 4 action di atas ----
+  rovo:skill:
+    - key: triage-playbook
+      source:
+        dir: skills/triage-playbook
+      dependencies:
+        tools:
+          - get-issue-context
+          - find-related-docs
+          - suggest-assignee
+          - find-related-work
+
+  # ---- Rovo MCP (Preview): expose action yang sama sebagai tools untuk custom agent di Rovo Studio ----
+  rovo:mcp:
+    - key: triagelens-mcp
+      name: TriageLens MCP
+      tools:
+        - get-issue-context
+        - find-related-docs
+        - suggest-assignee
+        - find-related-work
+
+  # ---- Panel di halaman issue Jira (UI Kit, render native) ----
+  jira:issuePanel:
+    - key: triage-panel
+      resource: main
+      resolver:
+        function: triage-resolver
+      render: native
+      title: TriageLens
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  function:
+    - key: get-issue-context-fn
+      handler: index.getIssueContext
+    - key: find-related-docs-fn
+      handler: index.findRelatedDocs
+    - key: suggest-assignee-fn
+      handler: index.suggestAssignee
+    - key: find-related-work-fn
+      handler: index.findRelatedWork
+    - key: triage-resolver
+      handler: index.triageResolver
+
+resources:
+  - key: agent-resources
+    path: resource/agent
+  - key: main
+    path: src/panel/index.jsx
+
+permissions:
+  external:
+    fetch:
+      backend:
+        - https://openrouter.ai
+  scopes:
+    - search:confluence
+    - read:jira-work
+    - read:jira-user
+    - write:jira-work
+    - read:confluence-content.all
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+
+app:
+  runtime:
+    name: nodejs24.x
+  # App ID asli — dibuat 18 Nov 2026 via createApp (TriageLens for Jira, space TriageLens).
+  id: ari:cloud:ecosystem::app/40faeffd-fe58-47e5-b80c-357cdfdd2641
