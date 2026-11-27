@@ -1,8 +1,8 @@
 // TriageLens issue panel — UI Kit (render: native).
 // Menampilkan brief triase untuk issue yang sedang dibuka + tombol Apply.
 // invoke() memanggil function module `triage-resolver` dari manifest.yml.
-import ForgeReconciler, { Text, Heading, Button, Box, Link, SectionMessage } from '@forge/ui';
-import { invoke, useProductContext } from '@forge/bridge';
+import ForgeReconciler, { Text, Heading, Button, Box, Link, SectionMessage, useProductContext } from '@forge/react';
+import { invoke } from '@forge/bridge';
 import { useState, useEffect } from 'react';
 
 const App = () => {

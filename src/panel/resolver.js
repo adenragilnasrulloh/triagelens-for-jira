@@ -34,7 +34,11 @@ export async function getTriageBrief(issueKey) {
   const relatedDocs = docs.status === 'fulfilled' ? docs.value?.docs || [] : [];
 
   // Catatan AI via OpenRouter (saran tambahan; gagal pun brief tetap tampil).
-  const ai = await draftTriageNote(issue, precedent);
+  // Timeout guard: panel tidak boleh nyangkut loading hanya karena AI lambat.
+  const ai = await Promise.race([
+    draftTriageNote(issue, precedent),
+    new Promise((resolve) => setTimeout(() => resolve({ error: 'AI triage note timed out.' }), 8000)),
+  ]);
   if (ai.error) warnings.push('AI triage note unavailable.');
 
   return {
