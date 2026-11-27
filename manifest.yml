@@ -12,28 +12,6 @@
 # - Nama agent dibatasi 30 karakter (docs rovo:agent). "TriageLens Agent" = 16.
 
 modules:
-  rovo:agent:
-    - key: triagelens-agent
-      name: "TriageLens Agent"
-      description: "Triages new Jira issues: suggests priority, labels, and the best
-        assignee from real ownership history, with a one-paragraph summary and
-        links to the relevant Confluence docs."
-      icon: resource:agent-resources;icons/agent-icon.svg
-      prompt: resource:agent-resources;prompts/triage-prompt.md
-      conversationStarters:
-        - "Triage this issue"
-        - "Who should own this issue?"
-        - "Find the docs related to this issue"
-      actions:
-        - get-issue-context
-        - find-related-docs
-        - suggest-assignee
-        - find-related-work
-      skills:
-        - triage-playbook
-      followUpPrompt: "Suggest a useful follow-up: applying the triage from the issue
-        panel, finding more context, or drafting a reply to the reporter."
-
   # ---- Rovo actions (semua GET / read-only) ----
   action:
     - key: get-issue-context
@@ -88,27 +66,7 @@ modules:
           description: "The Jira issue key, e.g. PROJ-123"
 
   # ---- Rovo skill (Preview): playbook triage, mengorkestrasi 4 action di atas ----
-  rovo:skill:
-    - key: triage-playbook
-      source:
-        dir: skills/triage-playbook
-      dependencies:
-        tools:
-          - get-issue-context
-          - find-related-docs
-          - suggest-assignee
-          - find-related-work
-
   # ---- Rovo MCP (Preview): expose action yang sama sebagai tools untuk custom agent di Rovo Studio ----
-  rovo:mcp:
-    - key: triagelens-mcp
-      name: TriageLens MCP
-      tools:
-        - get-issue-context
-        - find-related-docs
-        - suggest-assignee
-        - find-related-work
-
   # ---- Panel di halaman issue Jira (UI Kit, render native) ----
   jira:issuePanel:
     - key: triage-panel
@@ -132,8 +90,6 @@ modules:
       handler: index.triageResolver
 
 resources:
-  - key: agent-resources
-    path: resource/agent
   - key: main
     path: src/panel/index.jsx
 
