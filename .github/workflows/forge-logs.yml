@@ -1,0 +1,20 @@
+name: Forge Logs
+on:
+  workflow_dispatch:
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Forge CLI
+        run: npm install -g @forge/cli@15.1.0
+      - name: Forge settings
+        run: forge settings set usage-analytics false
+      - name: Show app logs
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: forge logs
