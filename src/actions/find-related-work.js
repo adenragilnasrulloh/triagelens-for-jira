@@ -11,7 +11,7 @@ export async function findRelatedWork(issueKey) {
 
   const jql = buildJql(ctx);
   const res = await api.asUser().requestJira(
-    route`/rest/api/3/search?jql=${jql}&fields=summary,status,priority,assignee,labels,components&maxResults=5`
+    route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,priority,assignee,labels,components&maxResults=5`
   );
   if (!res.ok) {
     return { issueKey, error: `Could not search related work (HTTP ${res.status}).` };
