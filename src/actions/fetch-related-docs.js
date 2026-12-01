@@ -40,7 +40,7 @@ export async function findRelatedDocs(issueKey, cloudId) {
   }
   const cql = keywords.map((k) => `text ~ "${k}"`).join(' OR ');
   const res = await api.asUser().requestConfluence(
-    route`/wiki/rest/api/content/search?cql=${encodeURIComponent(cql)}&limit=3`
+    route`/wiki/rest/api/content/search?cql=${cql}&limit=3`
   );
   if (!res.ok) {
     const body = await res.text().catch(() => '');

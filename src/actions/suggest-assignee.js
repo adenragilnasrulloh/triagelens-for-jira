@@ -17,7 +17,7 @@ export async function suggestAssignee(issueKey) {
   // Sinyal 1: ownership history dari issue serupa
   const jql = buildPrecedentJql(ctx);
   const res = await api.asUser().requestJira(
-    route`/rest/api/3/search?jql=${encodeURIComponent(jql)}&fields=assignee,status&maxResults=20`
+    route`/rest/api/3/search?jql=${jql}&fields=assignee,status&maxResults=20`
   );
   if (!res.ok) {
     return { issueKey, error: `Could not search precedent issues (HTTP ${res.status}).` };
