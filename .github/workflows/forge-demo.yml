@@ -30,4 +30,9 @@ jobs:
         env:
           FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
           FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
-        run: forge install --demo-site --non-interactive -e development -p jira
+        run: forge install --demo-site --upgrade --non-interactive -e development -p jira
+      - name: Install to demo site (Confluence)
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: forge install --demo-site --non-interactive -e development -p Confluence
