@@ -39,6 +39,7 @@ export async function queryTeamworkGraph(query, variables = {}) {
     }
     // HTTP 200 + errors[] = gagal (DataFetchingException). Jangan tertipu res.ok.
     if (json?.errors?.length) {
+      console.error(`[twg] HTTP ${res.status} errors: ${JSON.stringify(json.errors).slice(0, 400)}`);
       return {
         ok: false,
         error: `Teamwork Graph error: ${json.errors.map((e) => e.message).join('; ').slice(0, 300)}`,
@@ -53,6 +54,7 @@ export async function queryTeamworkGraph(query, variables = {}) {
       return { ok: false, error: `Teamwork Graph unavailable (HTTP ${res.status}) after ${MAX_RETRIES} attempts.` };
     }
     if (!res.ok) {
+      console.error(`[twg] HTTP ${res.status} body: ${JSON.stringify(json).slice(0, 400)}`);
       return { ok: false, error: `Teamwork Graph request failed (HTTP ${res.status}).` };
     }
     return { ok: true, data: json.data };

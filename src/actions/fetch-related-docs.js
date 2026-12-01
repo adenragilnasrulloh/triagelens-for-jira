@@ -43,6 +43,8 @@ export async function findRelatedDocs(issueKey, cloudId) {
     route`/wiki/rest/api/content/search?cql=${encodeURIComponent(cql)}&limit=3`
   );
   if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    console.error(`[docs] Confluence search HTTP ${res.status}: ${body.slice(0, 300)}`);
     return {
       issueKey,
       source: 'none',
