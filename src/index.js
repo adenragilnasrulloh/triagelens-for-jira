@@ -17,10 +17,10 @@ export async function getIssueContext(payload) {
   return fetchIssueContext(issueKey);
 }
 
-export async function findRelatedDocs(payload) {
+export async function findRelatedDocs(payload, context) {
   const issueKey = payload.issueKey || payload.context?.jira?.issueKey;
   if (!issueKey) return { error: 'No issue key provided. Ask the user which issue to triage.' };
-  return fetchRelatedDocs(issueKey);
+  return fetchRelatedDocs(issueKey, context?.cloudId || payload.context?.cloudId);
 }
 
 export async function suggestAssignee(payload) {
@@ -36,10 +36,10 @@ export async function findRelatedWork(payload) {
 }
 
 // ---- Issue panel resolver (dipanggil UI Kit via invoke) ----
-export async function triageResolver(req) {
+export async function triageResolver(req, context) {
   if (req?.action === 'applyTriage') {
     return applyTriage(req.issueKey, req.changes);
   }
   // default: kembalikan brief triase lengkap untuk issue yang sedang dibuka
-  return getTriageBrief(req?.issueKey);
+  return getTriageBrief(req?.issueKey, context?.cloudId);
 }

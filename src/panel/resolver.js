@@ -10,11 +10,11 @@ import { suggestAssignee } from '../actions/suggest-assignee.js';
 import { findRelatedWork } from '../actions/find-related-work.js';
 import { draftTriageNote } from '../openrouter/triage-note.js';
 
-export async function getTriageBrief(issueKey) {
+export async function getTriageBrief(issueKey, cloudId) {
   if (!issueKey) return { error: 'No issue key. Open this panel from a Jira issue.' };
   const [ctx, docs, assignee, work] = await Promise.allSettled([
     getIssueContext(issueKey),
-    findRelatedDocs(issueKey),
+    findRelatedDocs(issueKey, cloudId),
     suggestAssignee(issueKey),
     findRelatedWork(issueKey),
   ]);

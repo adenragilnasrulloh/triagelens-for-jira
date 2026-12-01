@@ -14,14 +14,16 @@ const STOPWORDS = new Set([
   'would', 'could', 'there', 'their', 'about', 'which', 'while', 'using',
 ]);
 
-export async function findRelatedDocs(issueKey) {
+export async function findRelatedDocs(issueKey, cloudId) {
   const ctx = await getIssueContext(issueKey);
   if (ctx.error) return ctx;
 
   // 1) Teamwork Graph (persisted Cypher query — terdaftar, key di queries.js).
-  // Query terdaftar memfilter issue by ARI, bukan key.
+  // Query terdaftar memfilter issue by ARI, bukan key. Cloud ID harus milik
+  // site tempat app ter-install (dari context Forge), bukan hardcoded —
+  // SITE_CLOUD_ID hanya fallback untuk site dev asal.
   if (RELATED_DOCS_QUERY_KEY) {
-    const issueAri = `ari:cloud:jira:${SITE_CLOUD_ID}:issue/${ctx.id}`;
+    const issueAri = `ari:cloud:jira:${cloudId || SITE_CLOUD_ID}:issue/${ctx.id}`;
     const graph = await queryTeamworkGraph(RELATED_DOCS_QUERY, {
       queryKey: RELATED_DOCS_QUERY_KEY,
       queryParams: { issueAri },
