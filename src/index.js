@@ -37,23 +37,16 @@ export async function findRelatedWork(payload) {
 
 // ---- Issue panel resolver (dipanggil UI Kit via invoke) ----
 // Tanpa @forge/resolver, event mentah dari bridge berbentuk
-// { payload: {...}, context: {...} } — payload invoke ada di req.payload,
-// BUKAN langsung di req. (Terbukti live 13 Des 2026: req.issueKey undefined
-// padahal frontend mengirim { issueKey }.) Unwrap defensif untuk dua bentuk.
+// { call: { functionKey, payload: {...} }, context: { cloudId, extension, ... } }
+// (terbukti live 13 Des 2026 via diagnostic echo di panel). Payload invoke ada
+// di req.call.payload; product context (cloudId, extension.issue) di req.context.
 export async function triageResolver(req, context) {
-  const payload = req?.payload ?? req ?? {};
-  const cloudId = context?.cloudId || req?.context?.cloudId || payload.context?.cloudId;
+  const payload = req?.call?.payload ?? req?.payload ?? req ?? {};
+  const cloudId = req?.context?.cloudId || context?.cloudId;
+  const issueKey = payload.issueKey || req?.context?.extension?.issue?.key;
   if (payload.action === 'applyTriage') {
-    return applyTriage(payload.issueKey, payload.changes);
-  }
-  if (!payload.issueKey) {
-    // DIAGNOSTIC SEMENTARA (13 Des 2026): tampilkan bentuk event yang diterima
-    // supaya ketahuan payload invoke nyangkut di mana. HAPUS sebelum submit.
-    const shape = JSON.stringify(req)?.slice(0, 600);
-    const ctxKeys = context ? Object.keys(context).join(',') : 'no-context-arg';
-    console.log('triageResolver received:', shape, '| context keys:', ctxKeys);
-    return { error: `DEBUG event: ${shape} | context keys: ${ctxKeys}` };
+    return applyTriage(issueKey, payload.changes);
   }
   // default: kembalikan brief triase lengkap untuk issue yang sedang dibuka
-  return getTriageBrief(payload.issueKey, cloudId);
+  return getTriageBrief(issueKey, cloudId);
 }
