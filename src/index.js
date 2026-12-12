@@ -36,10 +36,16 @@ export async function findRelatedWork(payload) {
 }
 
 // ---- Issue panel resolver (dipanggil UI Kit via invoke) ----
+// Tanpa @forge/resolver, event mentah dari bridge berbentuk
+// { payload: {...}, context: {...} } — payload invoke ada di req.payload,
+// BUKAN langsung di req. (Terbukti live 13 Des 2026: req.issueKey undefined
+// padahal frontend mengirim { issueKey }.) Unwrap defensif untuk dua bentuk.
 export async function triageResolver(req, context) {
-  if (req?.action === 'applyTriage') {
-    return applyTriage(req.issueKey, req.changes);
+  const payload = req?.payload ?? req ?? {};
+  const cloudId = context?.cloudId || req?.context?.cloudId || payload.context?.cloudId;
+  if (payload.action === 'applyTriage') {
+    return applyTriage(payload.issueKey, payload.changes);
   }
   // default: kembalikan brief triase lengkap untuk issue yang sedang dibuka
-  return getTriageBrief(req?.issueKey, context?.cloudId);
+  return getTriageBrief(payload.issueKey, cloudId);
 }
