@@ -46,6 +46,14 @@ export async function triageResolver(req, context) {
   if (payload.action === 'applyTriage') {
     return applyTriage(payload.issueKey, payload.changes);
   }
+  if (!payload.issueKey) {
+    // DIAGNOSTIC SEMENTARA (13 Des 2026): tampilkan bentuk event yang diterima
+    // supaya ketahuan payload invoke nyangkut di mana. HAPUS sebelum submit.
+    const shape = JSON.stringify(req)?.slice(0, 600);
+    const ctxKeys = context ? Object.keys(context).join(',') : 'no-context-arg';
+    console.log('triageResolver received:', shape, '| context keys:', ctxKeys);
+    return { error: `DEBUG event: ${shape} | context keys: ${ctxKeys}` };
+  }
   // default: kembalikan brief triase lengkap untuk issue yang sedang dibuka
   return getTriageBrief(payload.issueKey, cloudId);
 }
