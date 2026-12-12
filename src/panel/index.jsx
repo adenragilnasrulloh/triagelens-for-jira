@@ -3,7 +3,7 @@
 // invoke() memanggil function module `triage-resolver` dari manifest.yml.
 import ForgeReconciler, { Text, Heading, Button, Box, Link, SectionMessage, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const App = () => {
   const context = useProductContext();
