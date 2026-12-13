@@ -80,6 +80,7 @@ function buildPrecedentJql(ctx) {
   } else if (ctx.labels?.length) {
     parts.push(`labels in (${ctx.labels.map((l) => `"${l}"`).join(', ')})`);
   }
-  parts.push('ORDER BY updated DESC');
-  return parts.join(' AND ');
+  // ORDER BY bukan kondisi — jangan digabung pakai AND (JQL invalid,
+  // search/jql balas HTTP 400 dan warning-nya generik di panel).
+  return `${parts.join(' AND ')} ORDER BY updated DESC`;
 }
