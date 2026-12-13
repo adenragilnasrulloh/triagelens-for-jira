@@ -39,7 +39,10 @@ export async function findRelatedDocs(issueKey, cloudId) {
     return { issueKey, source: 'none', docs: [], note: 'No keywords to search docs with.' };
   }
   const cql = keywords.map((k) => `text ~ "${k}"`).join(' OR ');
-  const res = await api.asUser().requestConfluence(
+  // asApp, bukan asUser: app ter-install di Jira; requestConfluence asUser
+  // balas 403 karena consent user untuk Confluence tidak ada. Scope
+  // search:confluence + read:confluence-content.all sudah di manifest.
+  const res = await api.asApp().requestConfluence(
     route`/wiki/rest/api/content/search?cql=${cql}&limit=3`
   );
   if (!res.ok) {
