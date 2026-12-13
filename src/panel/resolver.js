@@ -65,6 +65,11 @@ function suggestPriority(issue, precedent) {
   if (/(crash(es|ing)?|broken|not working|fails?|unusable|500 error)/.test(text)) {
     return { level: 'P1', jiraPriority: 'High', reason: 'Keywords indicate a major feature is broken.' };
   }
+  // Permintaan fitur tanpa kata kerusakan: jangan ikut mayoritas preseden
+  // (dark mode bukan P1 hanya karena issue lain High).
+  if (/(dark mode|feature request|nice[ -]to[ -]have|enhancement|add .{0,30}(option|mode|support|button|setting))/.test(text)) {
+    return { level: 'P3', jiraPriority: 'Low', reason: 'Reads as a feature request with no breakage keywords.' };
+  }
   const counts = {};
   for (const p of precedent) {
     if (p.priority) counts[p.priority] = (counts[p.priority] || 0) + 1;
