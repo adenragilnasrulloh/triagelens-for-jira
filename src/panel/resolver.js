@@ -39,9 +39,7 @@ export async function getTriageBrief(issueKey, cloudId) {
     draftTriageNote(issue, precedent),
     new Promise((resolve) => setTimeout(() => resolve({ error: 'AI triage note timed out.' }), 8000)),
   ]);
-  // DIAGNOSTIC SEMENTARA (13 Des 2026): tampilkan error AI apa adanya.
-  // Kembalikan ke pesan generik sebelum submit.
-  if (ai.error) warnings.push(`AI triage note unavailable: ${ai.error}`);
+  if (ai.error) warnings.push('AI triage note unavailable.');
 
   return {
     issueKey,
