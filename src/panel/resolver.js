@@ -25,10 +25,6 @@ export async function getTriageBrief(issueKey, cloudId) {
   const precedent = work.status === 'fulfilled' && !work.value.error ? work.value.precedent || [] : [];
   const warnings = [];
   if (docs.status !== 'fulfilled' || docs.value?.error) warnings.push('Related docs could not be read.');
-  // DIAGNOSTIC SEMENTARA (13 Des 2026): docs kosong → tampilkan source+note.
-  if (docs.status === 'fulfilled' && !(docs.value?.docs?.length)) {
-    warnings.push(`Docs diagnostic: source=${docs.value?.source} note=${docs.value?.note || '-'}`);
-  }
   if (assignee.status !== 'fulfilled' || assignee.value?.error) warnings.push('Assignee suggestion unavailable.');
   if (work.status !== 'fulfilled' || work.value?.error) warnings.push('Precedent issues could not be read.');
 
