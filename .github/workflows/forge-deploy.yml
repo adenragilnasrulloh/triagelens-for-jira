@@ -33,3 +33,18 @@ jobs:
           FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
           FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
         run: forge install -e development -p Confluence -s triagelens-dev.atlassian.net --confirm-scopes --non-interactive || echo "Confluence install skipped/failed (mungkin sudah ter-install)"
+      - name: Provision Forge demo site
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: forge site provision || true
+      - name: Install to demo site Jira (development)
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: forge install --demo-site -e development -p Jira --confirm-scopes --non-interactive || echo "Demo Jira install skipped/failed"
+      - name: Install to demo site Confluence (development)
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+        run: forge install --demo-site -e development -p Confluence --confirm-scopes --non-interactive || echo "Demo Confluence install skipped/failed"
